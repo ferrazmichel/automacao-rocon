@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Painel Admin - Sorveteria Rocon</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link rel="stylesheet" href="/admin/css/admin.css">
+</head>
+<body>
+  <!-- Sidebar -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <span class="sidebar-logo">🍦</span>
+      <h2>Rocon Admin</h2>
+    </div>
+    <nav class="sidebar-nav">
+      <a href="#" class="nav-item active" data-page="dashboard" onclick="navigate('dashboard', this)">
+        <i class="fas fa-chart-pie"></i> Dashboard
+      </a>
+      <a href="#" class="nav-item" data-page="orders" onclick="navigate('orders', this)">
+        <i class="fas fa-receipt"></i> Pedidos
+        <span class="badge" id="pendingBadge" style="display:none">0</span>
+      </a>
+      <a href="#" class="nav-item" data-page="products" onclick="navigate('products', this)">
+        <i class="fas fa-ice-cream"></i> Produtos
+      </a>
+      <a href="#" class="nav-item" data-page="categories" onclick="navigate('categories', this)">
+        <i class="fas fa-tags"></i> Categorias
+      </a>
+      <a href="#" class="nav-item" data-page="toppings" onclick="navigate('toppings', this)">
+        <i class="fas fa-cookie-bite"></i> Complementos
+      </a>
+      <a href="#" class="nav-item" data-page="settings" onclick="navigate('settings', this)">
+        <i class="fas fa-cog"></i> Configurações
+      </a>
+    </nav>
+    <div class="sidebar-footer">
+      <a href="/" target="_blank"><i class="fas fa-external-link-alt"></i> Ver Loja</a>
+    </div>
+  </aside>
+
+  <!-- Mobile Header -->
+  <header class="mobile-header">
+    <button class="menu-toggle" onclick="toggleSidebar()"><i class="fas fa-bars"></i></button>
+    <h2>🍦 Rocon Admin</h2>
+  </header>
+
+  <!-- Main Content -->
+  <main class="main" id="main">
+
+    <!-- DASHBOARD -->
+    <div class="page" id="page-dashboard">
+      <div class="page-header">
+        <h1><i class="fas fa-chart-pie"></i> Dashboard</h1>
+        <span class="today-date" id="todayDate"></span>
+      </div>
+      <div class="stats-grid" id="statsGrid">
+        <div class="stat-card stat-orders">
+          <div class="stat-icon"><i class="fas fa-receipt"></i></div>
+          <div class="stat-info">
+            <span class="stat-value" id="statOrders">0</span>
+            <span class="stat-label">Pedidos Hoje</span>
+          </div>
+        </div>
+        <div class="stat-card stat-revenue">
+          <div class="stat-icon"><i class="fas fa-dollar-sign"></i></div>
+          <div class="stat-info">
+            <span class="stat-value" id="statRevenue">R$ 0</span>
+            <span class="stat-label">Faturamento Hoje</span>
+          </div>
+        </div>
+        <div class="stat-card stat-pending">
+          <div class="stat-icon"><i class="fas fa-clock"></i></div>
+          <div class="stat-info">
+            <span class="stat-value" id="statPending">0</span>
+            <span class="stat-label">Pendentes</span>
+          </div>
+        </div>
+        <div class="stat-card stat-delivering">
+          <div class="stat-icon"><i class="fas fa-motorcycle"></i></div>
+          <div class="stat-info">
+            <span class="stat-value" id="statDelivering">0</span>
+            <span class="stat-label">Em Entrega</span>
+          </div>
+        </div>
+      </div>
+      <div class="recent-orders">
+        <h3>Pedidos Recentes</h3>
+        <div id="recentOrdersList" class="orders-table-wrap"></div>
+      </div>
+    </div>
+
+    <!-- ORDERS -->
+    <div class="page hidden" id="page-orders">
+      <div class="page-header">
+        <h1><i class="fas fa-receipt"></i> Pedidos</h1>
+        <div class="filters">
+          <select id="orderStatusFilter" onchange="loadOrders()">
+            <option value="all">Todos</option>
+            <option value="pending">Pendentes</option>
+            <option value="confirmed">Confirmados</option>
+            <option value="preparing">Preparando</option>
+            <option value="delivering">Em Entrega</option>
+            <option value="delivered">Entregues</option>
+            <option value="cancelled">Cancelados</option>
+          </select>
+          <input type="date" id="orderDateFilter" onchange="loadOrders()">
+        </div>
+      </div>
+      <div id="ordersList" class="orders-table-wrap"></div>
+    </div>
+
+    <!-- ORDER DETAIL MODAL -->
+    <div class="modal-overlay" id="orderDetailModal">
+      <div class="modal">
+        <div class="modal-header">
+          <h3>Pedido #<span id="detailOrderId"></span></h3>
+          <button class="modal-close" onclick="closeOrderDetail()"><i class="fas fa-times"></i></button>
+        </div>
+        <div class="modal-body" id="orderDetailBody"></div>
+        <div class="modal-footer" id="orderDetailFooter"></div>
+      </div>
+    </div>
+
+    <!-- PRODUCTS -->
+    <div class="page hidden" id="page-products">
+      <div class="page-header">
+        <h1><i class="fas fa-ice-cream"></i> Produtos</h1>
+        <button class="btn btn-primary" onclick="openProductForm()">
+          <i class="fas fa-plus"></i> Novo Produto
+        </button>
+      </div>
+      <div id="productsList" class="table-wrap"></div>
+    </div>
+
+    <!-- PRODUCT FORM MODAL -->
+    <div class="modal-overlay" id="productFormModal">
+      <div class="modal">
+        <div class="modal-header">
+          <h3 id="productFormTitle">Novo Produto</h3>
+          <button class="modal-close" onclick="closeProductForm()"><i class="fas fa-times"></i></button>
+        </div>
+        <div class="modal-body">
+          <form id="productForm" onsubmit="saveProduct(event)">
+            <input type="hidden" id="productId">
+            <div class="form-group">
+              <label>Categoria *</label>
+              <select id="productCategory" required></select>
+            </div>
+            <div class="form-group">
+              <label>Nome *</label>
+              <input type="text" id="productName" required>
+            </div>
+            <div class="form-group">
+              <label>Descrição</label>
+              <textarea id="productDescription" rows="2"></textarea>
+            </div>
+            <div class="form-group">
+              <label>Preço *</label>
+              <input type="number" id="productPrice" step="0.01" min="0" required>
+            </div>
+            <div class="form-group">
+              <label>URL da Imagem</label>
+              <input type="text" id="productImage" placeholder="https://...">
+            </div>
+            <div class="form-row">
+              <label class="checkbox-label">
+                <input type="checkbox" id="productFeatured"> Destaque
+              </label>
+              <label class="checkbox-label">
+                <input type="checkbox" id="productActive" checked> Ativo
+              </label>
+            </div>
+            <button type="submit" class="btn btn-primary btn-block">
+              <i class="fas fa-save"></i> Salvar
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- CATEGORIES -->
+    <div class="page hidden" id="page-categories">
+      <div class="page-header">
+        <h1><i class="fas fa-tags"></i> Categorias</h1>
+        <button class="btn btn-primary" onclick="openCategoryForm()">
+          <i class="fas fa-plus"></i> Nova Categoria
+        </button>
+      </div>
+      <div id="categoriesList" class="table-wrap"></div>
+    </div>
+
+    <!-- CATEGORY FORM MODAL -->
+    <div class="modal-overlay" id="categoryFormModal">
+      <div class="modal">
+        <div class="modal-header">
+          <h3 id="categoryFormTitle">Nova Categoria</h3>
+          <button class="modal-close" onclick="closeCategoryForm()"><i class="fas fa-times"></i></button>
+        </div>
+        <div class="modal-body">
+          <form id="categoryForm" onsubmit="saveCategory(event)">
+            <input type="hidden" id="categoryId">
+            <div class="form-group">
+              <label>Nome *</label>
+              <input type="text" id="categoryName" required>
+            </div>
+            <div class="form-group">
+              <label>Descrição</label>
+              <textarea id="categoryDescription" rows="2"></textarea>
+            </div>
+            <div class="form-group">
+              <label>Ícone (emoji)</label>
+              <input type="text" id="categoryIcon" placeholder="🍦" maxlength="4">
+            </div>
+            <button type="submit" class="btn btn-primary btn-block">
+              <i class="fas fa-save"></i> Salvar
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- TOPPINGS -->
+    <div class="page hidden" id="page-toppings">
+      <div class="page-header">
+        <h1><i class="fas fa-cookie-bite"></i> Complementos</h1>
+        <button class="btn btn-primary" onclick="openToppingForm()">
+          <i class="fas fa-plus"></i> Novo Complemento
+        </button>
+      </div>
+      <div id="toppingsList" class="table-wrap"></div>
+    </div>
+
+    <!-- TOPPING FORM MODAL -->
+    <div class="modal-overlay" id="toppingFormModal">
+      <div class="modal">
+        <div class="modal-header">
+          <h3 id="toppingFormTitle">Novo Complemento</h3>
+          <button class="modal-close" onclick="closeToppingForm()"><i class="fas fa-times"></i></button>
+        </div>
+        <div class="modal-body">
+          <form id="toppingForm" onsubmit="saveTopping(event)">
+            <input type="hidden" id="toppingId">
+            <div class="form-group">
+              <label>Nome *</label>
+              <input type="text" id="toppingName" required>
+            </div>
+            <div class="form-group">
+              <label>Preço *</label>
+              <input type="number" id="toppingPrice" step="0.01" min="0" required>
+            </div>
+            <button type="submit" class="btn btn-primary btn-block">
+              <i class="fas fa-save"></i> Salvar
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- SETTINGS -->
+    <div class="page hidden" id="page-settings">
+      <div class="page-header">
+        <h1><i class="fas fa-cog"></i> Configurações</h1>
+      </div>
+      <form id="settingsForm" onsubmit="saveSettings(event)" class="settings-form">
+        <div class="settings-section">
+          <h3>Dados da Loja</h3>
+          <div class="form-group">
+            <label>Nome da Loja</label>
+            <input type="text" id="setStoreName">
+          </div>
+          <div class="form-group">
+            <label>Telefone</label>
+            <input type="text" id="setStorePhone">
+          </div>
+          <div class="form-group">
+            <label>Endereço</label>
+            <input type="text" id="setStoreAddress">
+          </div>
+          <div class="form-group">
+            <label>WhatsApp (com DDI, ex: 5511999999999)</label>
+            <input type="text" id="setWhatsapp">
+          </div>
+          <div class="form-group">
+            <label>URL do Site</label>
+            <input type="text" id="setSiteUrl">
+          </div>
+        </div>
+        <div class="settings-section">
+          <h3>Funcionamento</h3>
+          <div class="form-group">
+            <label>Horário de Funcionamento</label>
+            <input type="text" id="setOpeningHours" placeholder="10:00 - 22:00">
+          </div>
+          <div class="form-group">
+            <label>Taxa de Entrega (R$)</label>
+            <input type="number" id="setDeliveryFee" step="0.01" min="0">
+          </div>
+          <div class="form-group">
+            <label>Pedido Mínimo (R$)</label>
+            <input type="number" id="setMinOrder" step="0.01" min="0">
+          </div>
+          <label class="checkbox-label">
+            <input type="checkbox" id="setStoreOpen"> Loja Aberta
+          </label>
+        </div>
+        <button type="submit" class="btn btn-primary btn-lg">
+          <i class="fas fa-save"></i> Salvar Configurações
+        </button>
+      </form>
+    </div>
+
+  </main>
+
+  <!-- Toast -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <script src="/admin/js/admin.js"></script>
+</body>
+</html>
